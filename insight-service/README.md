@@ -66,10 +66,10 @@ insight-service/
 
 ## Scripts
 
-- `npm run dev` - Start development server with hot-reload
-- `npm run build` - Compile TypeScript to JavaScript
-- `npm run clean` - Remove compiled files
-- `npm run build:clean` - Clean and rebuild
+- `npm run dev`  Start development server with hot-reload
+- `npm run build`  Compile TypeScript to JavaScript
+- `npm run clean` Remove compiled files
+- `npm run build:clean`Clean and rebuild
 
 ## Notes
 
@@ -85,6 +85,19 @@ With that being said, I have approached this problem first of all by creating a 
 Once the data has been successfully processed and ingested into the database, the insight service opens up a `/query` POST endpoint which receives a JSON body of `{query:"user query"}`. With this, I created an LLM service caller which accepts a prompt, given the database schema context, and the query to generate a suitable MongoDB query for this. I understood the complexity of returning this query, as a user query might require a complex lookup (JOIN) between tables which might be harder to interpret by the database. So I also added a prompt to return the type of lookup. For example, "how many users work for cloudinfo.com" - the LLM is able to identify that this would require a find method and then returns the method as find with the find query.
 
 This gives me a base start to query the database and fetch that result. With the need for returning back the response in natural language, there is a need for another LLM transcription on the data which entailed another request. However, because I am mindful of the amount of data being sent back to LLM for processing for limitation reasons, I have structured my first response to consider the intent of the query and map it to the appropriate query type, e.g. "find that returns a count" or "find that returns the result". For example, "how many users work for cloud.com"? it should map the intent as count. This is then sent to the LLM to reprocess and generate an appropriate response in natural language which the user sees. A better implementation would be with SQL as there would be no need to unnecessarily map query to intent.
+
+# Sample Queries to Ask
+Here are some example queries you can try:
+
+1. "How many employees work at TechCorp"
+2. "What companies are located in San Francisco"
+3. "Show me all job postings for software engineers"
+4. "Which companies were founded after 2010"
+5. "How many employees does cloudinary.com have in United States"
+6. "What departments is vibracoustic.com hiring in"
+8. "What job titles does cloudinary.com have open in United Kingdom"
+10. "What is the salary range for Solutions Architect positions at cloudinary.com"
+
 
 **Production Environment Considerations - Maximizing Performance and Minimizing Roundtrips:**
 
@@ -124,6 +137,7 @@ In a production environment, I would optimize this architecture to significantly
 
 These optimizations would reduce average response time from ~2-3 seconds to ~200-500ms for cached queries, and from ~5-8 seconds to ~1-2 seconds for uncached complex queries, while significantly reducing API costs and improving system reliability.
 
-
+**USE OF AI** --NOTE
+AI has been used for research purpose, identifying grammar errors  in the readme and designing the folder structure ui in the readme
 
 
